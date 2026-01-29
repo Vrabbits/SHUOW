@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-cream: #FFFAF8;
+  --color-primary: #F5E6E0;
+  --color-rose-gold: #B8A394;
+  --color-text: #4A3F35;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  background-color: var(--color-cream);
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+@layer components {
+  .btn-primary {
+    @apply px-6 py-3 bg-rose-gold text-white rounded-soft font-medium 
+           transition-all duration-300 hover:bg-rose-dark hover:shadow-hover;
+  }
+
+  .btn-secondary {
+    @apply px-6 py-3 border-2 border-rose-gold text-rose-gold rounded-soft font-medium 
+           transition-all duration-300 hover:bg-rose-gold hover:text-white;
+  }
+
+  .card {
+    @apply bg-white rounded-softer shadow-soft transition-all duration-300 
+           hover:shadow-hover hover:-translate-y-1;
+  }
+
+  .section-title {
+    @apply text-2xl md:text-3xl font-semibold text-text-primary mb-6;
+  }
+
+  .container-custom {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-rose-gold);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8A7668;
+}
+
+/* Animation keyframes */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+/* Carousel transition */
+.carousel-slide {
+  transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+}
