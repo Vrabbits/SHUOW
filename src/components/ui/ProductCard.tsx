@@ -26,8 +26,17 @@ export default function ProductCard({ product }: ProductCardProps) {
                 <img
                     src={product.images[0]}
                     alt={product.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 ${product.isSold ? 'grayscale' : ''}`}
                 />
+
+                {/* SOLD Overlay */}
+                {product.isSold && (
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        <span className="bg-black/80 text-white text-lg font-bold px-6 py-2 rounded-soft transform -rotate-12">
+                            SOLD
+                        </span>
+                    </div>
+                )}
 
                 {/* Condition Badge */}
                 <span className={`absolute top-3 left-3 px-2 py-1 rounded-full text-xs font-medium ${condition.color}`}>
@@ -35,7 +44,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                 </span>
 
                 {/* Discount Badge */}
-                {discount > 0 && (
+                {discount > 0 && !product.isSold && (
                     <span className="absolute top-3 right-3 px-2 py-1 rounded-full text-xs font-medium bg-rose-gold text-white">
                         -{discount}%
                     </span>

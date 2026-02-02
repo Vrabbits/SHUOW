@@ -1,9 +1,12 @@
 /**
  * 商品分類
- * - tops: 上著（胸罩、運動內衣等）
- * - bottoms: 下著（內褲、高腰褲等）
+ * - tops: 上著
+ * - bottoms: 下著
+ * - socks: 襪子
+ * - swimwear: 泳衣
+ * - bodysuits: 連身式內衣
  */
-export type ProductCategory = 'tops' | 'bottoms';
+export type ProductCategory = 'tops' | 'bottoms' | 'socks' | 'swimwear' | 'bodysuits';
 
 /**
  * 商品狀態評級
@@ -13,6 +16,32 @@ export type ProductCategory = 'tops' | 'bottoms';
  * - fair: 尚可（有明顯使用痕跡）
  */
 export type ProductCondition = 'new' | 'like-new' | 'good' | 'fair';
+
+/**
+ * 內衣尺寸類型
+ */
+export interface BraSize {
+    /** 罩杯 (A-H) */
+    cup: string;
+    /** 下圍 (65-90) */
+    band: number;
+}
+
+/**
+ * 原擁有者資訊（用於試穿參考）
+ */
+export interface ProviderInfo {
+    /** 身高 (cm) */
+    height?: number;
+    /** 體重 (kg) */
+    weight?: number;
+    /** 胸圍 (cm) */
+    bust?: number;
+    /** 腰圍 (cm) */
+    waist?: number;
+    /** 臀圍 (cm) */
+    hip?: number;
+}
 
 /**
  * 商品介面定義
@@ -34,16 +63,24 @@ export interface Product {
     originalPrice?: number;
     /** 商品狀態 */
     condition: ProductCondition;
-    /** 尺寸 */
+    /** 尺寸（通用顯示） */
     size: string;
+    /** 內衣尺寸（詳細） */
+    braSize?: BraSize;
     /** 顏色 */
     color: string;
     /** 商品描述 */
     description: string;
+    /** 瑕疵說明 */
+    defects?: string;
     /** 商品圖片 URL 陣列 */
     images: string[];
+    /** 原擁有者資訊 */
+    providerInfo?: ProviderInfo;
     /** 是否為精選商品 */
     isFeatured: boolean;
+    /** 是否已售出 */
+    isSold?: boolean;
     /** 建立時間（ISO 8601 格式） */
     createdAt: string;
 }

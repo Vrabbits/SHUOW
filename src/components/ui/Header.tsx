@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState } from 'react';
 import UserMenu from '@/components/auth/UserMenu';
 import CartButton from '@/components/cart/CartButton';
@@ -14,9 +15,14 @@ export default function Header() {
                 <div className="flex items-center justify-between h-16 md:h-20">
                     {/* Logo */}
                     <Link href="/" className="flex items-center gap-2 group">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-300 to-rose-gold flex items-center justify-center">
-                            <span className="text-white font-semibold text-lg">M</span>
-                        </div>
+                        <Image
+                            src="/logo-Photoroom.png"
+                            alt="Mark的尋寶屋"
+                            width={44}
+                            height={44}
+                            className="rounded-lg object-contain"
+                            priority
+                        />
                         <span className="text-xl font-semibold text-text-primary group-hover:text-rose-gold transition-colors">
                             Mark的尋寶屋
                         </span>
@@ -41,6 +47,24 @@ export default function Header() {
                             className="text-text-secondary hover:text-rose-gold transition-colors font-medium"
                         >
                             下著
+                        </Link>
+                        <Link
+                            href="/products?category=socks"
+                            className="text-text-secondary hover:text-rose-gold transition-colors font-medium"
+                        >
+                            襪子
+                        </Link>
+                        <Link
+                            href="/products?category=swimwear"
+                            className="text-text-secondary hover:text-rose-gold transition-colors font-medium"
+                        >
+                            泳衣
+                        </Link>
+                        <Link
+                            href="/products?category=bodysuits"
+                            className="text-text-secondary hover:text-rose-gold transition-colors font-medium"
+                        >
+                            連身式
                         </Link>
                         <Link
                             href="/products"
@@ -99,6 +123,27 @@ export default function Header() {
                                 onClick={() => setIsMenuOpen(false)}
                             >
                                 下著
+                            </Link>
+                            <Link
+                                href="/products?category=socks"
+                                className="text-text-secondary hover:text-rose-gold transition-colors font-medium py-2"
+                                onClick={() => setIsMenuOpen(false)}
+                            >
+                                襪子
+                            </Link>
+                            <Link
+                                href="/products?category=swimwear"
+                                className="text-text-secondary hover:text-rose-gold transition-colors font-medium py-2"
+                                onClick={() => setIsMenuOpen(false)}
+                            >
+                                泳衣
+                            </Link>
+                            <Link
+                                href="/products?category=bodysuits"
+                                className="text-text-secondary hover:text-rose-gold transition-colors font-medium py-2"
+                                onClick={() => setIsMenuOpen(false)}
+                            >
+                                連身式內衣
                             </Link>
                             <Link
                                 href="/products"

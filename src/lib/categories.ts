@@ -15,6 +15,9 @@ export interface Category {
 const defaultCategories: Category[] = [
     { id: 'tops', name: '上著', handle: 'tops' },
     { id: 'bottoms', name: '下著', handle: 'bottoms' },
+    { id: 'socks', name: '襪子', handle: 'socks' },
+    { id: 'swimwear', name: '泳衣', handle: 'swimwear' },
+    { id: 'bodysuits', name: '連身式內衣', handle: 'bodysuits' },
 ];
 
 /**

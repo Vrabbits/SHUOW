@@ -114,6 +114,58 @@ export default async function ProductDetailPage({ params }: PageProps) {
                         </div>
                     </div>
 
+                    {/* 原主資訊 (Provider Info) */}
+                    {product.providerInfo && (
+                        <div className="bg-gradient-to-br from-primary-100 to-rose-gold/10 rounded-soft p-5 border border-rose-gold/20">
+                            <h3 className="text-lg font-semibold text-text-primary mb-3 flex items-center gap-2">
+                                <span>👤</span> 原主身形參考
+                            </h3>
+                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+                                {product.providerInfo.height && (
+                                    <div className="bg-white/70 rounded-soft p-3">
+                                        <p className="text-text-muted text-xs mb-1">身高</p>
+                                        <p className="text-text-primary font-medium">{product.providerInfo.height} cm</p>
+                                    </div>
+                                )}
+                                {product.providerInfo.weight && (
+                                    <div className="bg-white/70 rounded-soft p-3">
+                                        <p className="text-text-muted text-xs mb-1">體重</p>
+                                        <p className="text-text-primary font-medium">{product.providerInfo.weight} kg</p>
+                                    </div>
+                                )}
+                                {product.providerInfo.bust && (
+                                    <div className="bg-white/70 rounded-soft p-3">
+                                        <p className="text-text-muted text-xs mb-1">胸圍</p>
+                                        <p className="text-text-primary font-medium">{product.providerInfo.bust} cm</p>
+                                    </div>
+                                )}
+                                {product.providerInfo.waist && (
+                                    <div className="bg-white/70 rounded-soft p-3">
+                                        <p className="text-text-muted text-xs mb-1">腰圍</p>
+                                        <p className="text-text-primary font-medium">{product.providerInfo.waist} cm</p>
+                                    </div>
+                                )}
+                                {product.providerInfo.hip && (
+                                    <div className="bg-white/70 rounded-soft p-3">
+                                        <p className="text-text-muted text-xs mb-1">臀圍</p>
+                                        <p className="text-text-primary font-medium">{product.providerInfo.hip} cm</p>
+                                    </div>
+                                )}
+                            </div>
+                            <p className="text-xs text-text-muted mt-3">* 此為原擁有者提供之身形資料，僅供試穿參考</p>
+                        </div>
+                    )}
+
+                    {/* 瑕疵說明 */}
+                    {product.defects && (
+                        <div className="bg-amber-50 border border-amber-200 rounded-soft p-4">
+                            <h3 className="text-base font-semibold text-amber-800 mb-2 flex items-center gap-2">
+                                <span>⚠️</span> 瑕疵說明
+                            </h3>
+                            <p className="text-amber-700 text-sm">{product.defects}</p>
+                        </div>
+                    )}
+
                     {/* Description */}
                     <div>
                         <h3 className="text-lg font-semibold text-text-primary mb-2">商品描述</h3>

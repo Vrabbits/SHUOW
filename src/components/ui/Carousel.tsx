@@ -57,7 +57,7 @@ export default function Carousel({ items, autoPlayInterval = 5000 }: CarouselPro
                     <Link
                         key={item.id}
                         href={item.linkUrl}
-                        className="relative w-full flex-shrink-0 aspect-[2/1] md:aspect-[3/1]"
+                        className="relative w-full flex-shrink-0 aspect-[2/1] md:aspect-[1220/600]"
                     >
                         {/* Background Image */}
                         <img
@@ -125,8 +125,8 @@ export default function Carousel({ items, autoPlayInterval = 5000 }: CarouselPro
                             key={index}
                             onClick={() => goToSlide(index)}
                             className={`w-2 h-2 rounded-full transition-all ${index === currentIndex
-                                    ? 'bg-white w-6'
-                                    : 'bg-white/50 hover:bg-white/80'
+                                ? 'bg-white w-6'
+                                : 'bg-white/50 hover:bg-white/80'
                                 }`}
                             aria-label={`Go to slide ${index + 1}`}
                         />

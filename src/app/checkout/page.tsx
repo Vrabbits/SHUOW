@@ -77,6 +77,29 @@ export default function CheckoutPage() {
         }
     }, [cart, router]);
 
+    // 強制登入檢查
+    useEffect(() => {
+        if (!user && cart && cart.items.length > 0) {
+            // 儲存返回路徑
+            sessionStorage.setItem('redirect_after_login', '/checkout');
+            router.push('/login?redirect=/checkout');
+        }
+    }, [user, cart, router]);
+
+    // 如果未登入且有購物車，顯示載入畫面（等待跳轉）
+    if (!user && cart && cart.items.length > 0) {
+        return (
+            <div className="container-custom py-12 min-h-[60vh] flex items-center justify-center">
+                <div className="text-center">
+                    <div className="text-text-secondary mb-4">請先登入以完成結帳</div>
+                    <Link href="/login?redirect=/checkout" className="btn-primary">
+                        前往登入
+                    </Link>
+                </div>
+            </div>
+        );
+    }
+
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         if (!cart) return;

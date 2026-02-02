@@ -54,12 +54,16 @@ function transformMedusaProduct(medusaProduct: MedusaProduct): Product {
         }
     }
 
+    // 從 Medusa categories 陣列取得分類 handle，優先使用第一個分類
+    const categoryFromMedusa = medusaProduct.categories?.[0]?.handle;
+    const category = (categoryFromMedusa || metadata.category || 'tops') as 'tops' | 'bottoms' | 'socks' | 'swimwear' | 'bodysuits';
+
     return {
         id: medusaProduct.id,
         variantId: variant?.id,
         name: medusaProduct.title,
         brand: (metadata.brand as string) || '品牌未知',
-        category: (metadata.category as 'tops' | 'bottoms') || 'bottoms',
+        category,
         price,
         originalPrice: metadata.originalPrice as number | undefined,
         condition: (metadata.condition as 'new' | 'like-new' | 'good' | 'fair') || 'good',
@@ -68,6 +72,9 @@ function transformMedusaProduct(medusaProduct: MedusaProduct): Product {
         description: medusaProduct.description || medusaProduct.subtitle || '',
         images: getMedusaProductImages(medusaProduct),
         isFeatured: Boolean(metadata.isFeatured),
+        isSold: Boolean(metadata.isSold),
+        defects: metadata.defects as string | undefined,
+        providerInfo: metadata.providerInfo as Product['providerInfo'],
         createdAt: medusaProduct.created_at,
     };
 }
@@ -78,28 +85,40 @@ function transformMedusaProduct(medusaProduct: MedusaProduct): Product {
 
 /**
  * 取得商品列表
- * @param categoryId - 可選，Medusa 分類 ID
- * @param categoryHandle - 可選，分類 handle (用於 metadata.category 篩選)
+ * @param categoryHandle - 可選，分類 handle（如 'tops', 'bottoms' 等）
+ * 
+ * 篩選邏輯：
+ * 1. 先透過 categoryHandle 查詢 Medusa 取得對應的 category_id
+ * 2. 使用 Medusa API 原生 category_id 參數進行篩選
+ * 3. 如果 categoryHandle 為空或 'all'，則取得所有商品
  */
 export async function getProductList(options?: {
-    categoryId?: string;
     categoryHandle?: string;
 }): Promise<Product[]> {
     try {
+        const categoryHandle = options?.categoryHandle;
+
+        // 構建查詢參數
         const params: { limit: number; category_id?: string[] } = { limit: 50 };
 
-        // 如果有 categoryId，使用 Medusa 原生分類篩選
-        if (options?.categoryId) {
-            params.category_id = [options.categoryId];
+        // 如果有指定分類 handle，先從 Medusa 取得對應的 category ID
+        if (categoryHandle && categoryHandle !== 'all') {
+            const { getMedusaCategories } = await import('@/lib/medusa');
+            const categories = await getMedusaCategories();
+            const targetCategory = categories.find(c => c.handle === categoryHandle);
+
+            if (targetCategory) {
+                params.category_id = [targetCategory.id];
+                console.log(`[getProductList] 使用 Medusa 分類篩選: ${categoryHandle} (ID: ${targetCategory.id})`);
+            } else {
+                console.warn(`[getProductList] 找不到分類: ${categoryHandle}，將顯示所有商品`);
+            }
         }
 
         const response = await getMedusaProducts(params);
-        let products = response.products.map(transformMedusaProduct);
+        const products = response.products.map(transformMedusaProduct);
 
-        // 如果沒有 categoryId 但有 handle，用 metadata.category 篩選
-        if (!options?.categoryId && options?.categoryHandle) {
-            products = products.filter(p => p.category === options.categoryHandle);
-        }
+        console.log(`[getProductList] 取得 ${products.length} 件商品 (分類: ${categoryHandle || 'all'})`);
 
         return products;
     } catch (error) {
