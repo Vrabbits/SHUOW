@@ -24,18 +24,15 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply px-6 py-3 bg-rose-gold text-white rounded-soft font-medium 
-           transition-all duration-300 hover:bg-rose-dark hover:shadow-hover;
+    @apply px-6 py-3 bg-rose-gold text-white rounded-soft font-medium transition-all duration-300 hover:bg-rose-dark hover:shadow-hover;
   }
 
   .btn-secondary {
-    @apply px-6 py-3 border-2 border-rose-gold text-rose-gold rounded-soft font-medium 
-           transition-all duration-300 hover:bg-rose-gold hover:text-white;
+    @apply px-6 py-3 border-2 border-rose-gold text-rose-gold rounded-soft font-medium transition-all duration-300 hover:bg-rose-gold hover:text-white;
   }
 
   .card {
-    @apply bg-white rounded-softer shadow-soft transition-all duration-300 
-           hover:shadow-hover hover:-translate-y-1;
+    @apply bg-white rounded-softer shadow-soft transition-all duration-300 hover:shadow-hover hover:-translate-y-1;
   }
 
   .section-title {
@@ -44,6 +41,10 @@ body {
 
   .container-custom {
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-2.5 border border-primary-300 rounded-soft focus:outline-none focus:ring-2 focus:ring-rose-gold focus:border-transparent transition-all bg-white text-text-primary;
   }
 }
 
@@ -71,6 +72,7 @@ body {
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -84,4 +86,19 @@ body {
 /* Carousel transition */
 .carousel-slide {
   transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+}
+
+/* Cart drawer slide in */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.3s ease-out forwards;
 }

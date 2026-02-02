@@ -1,38 +1,24 @@
-'use client';
-
-import { useState, useMemo, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import ProductCard from '@/components/ui/ProductCard';
-import { getProductsByCategory } from '@/data/mockProducts';
-import { ProductCategory } from '@/types/product';
+import { getProductList } from '@/lib/products';
+import { getCategories } from '@/lib/categories';
+import ProductFilter from '@/components/ui/ProductFilter';
 
-type CategoryFilter = 'all' | ProductCategory;
+export const dynamic = 'force-dynamic';
 
-const categoryLabels: Record<CategoryFilter, string> = {
-    all: '全部',
-    tops: '上著',
-    bottoms: '下著',
-};
+interface PageProps {
+    searchParams: Promise<{ category?: string }>;
+}
 
-function ProductsContent() {
-    const searchParams = useSearchParams();
-    const categoryFromUrl = (searchParams.get('category') as CategoryFilter) || 'all';
-    const [activeCategory, setActiveCategory] = useState<CategoryFilter>(categoryFromUrl);
+export default async function ProductsPage({ searchParams }: PageProps) {
+    const params = await searchParams;
+    const categoryHandle = params.category || 'all';
 
-    // 監聽 URL 參數變化，同步更新 state
-    useEffect(() => {
-        const category = (searchParams.get('category') as CategoryFilter) || 'all';
-        setActiveCategory(category);
-    }, [searchParams]);
-
-    const filteredProducts = useMemo(() => {
-        return getProductsByCategory(activeCategory === 'all' ? undefined : activeCategory);
-    }, [activeCategory]);
-
-    // 點擊分類按鈕時直接更新 state（不透過 URL）
-    const handleCategoryClick = (category: CategoryFilter) => {
-        setActiveCategory(category);
-    };
+    // 同時取得分類和商品
+    const [categories, products] = await Promise.all([
+        getCategories(),
+        getProductList(categoryHandle === 'all' ? {} : { categoryHandle }),
+    ]);
 
     return (
         <div className="container-custom py-8 md:py-12 animate-fade-in">
@@ -46,36 +32,28 @@ function ProductsContent() {
                 </p>
             </div>
 
-            {/* Category Filter */}
-            <div className="flex justify-center gap-3 mb-10">
-                {(Object.keys(categoryLabels) as CategoryFilter[]).map((category) => (
-                    <button
-                        key={category}
-                        onClick={() => handleCategoryClick(category)}
-                        className={`px-6 py-2.5 rounded-full font-medium transition-all duration-200 ${activeCategory === category
-                                ? 'bg-rose-gold text-white shadow-soft'
-                                : 'bg-white text-text-secondary border border-primary-300 hover:border-rose-gold hover:text-rose-gold'
-                            }`}
-                    >
-                        {categoryLabels[category]}
-                    </button>
-                ))}
-            </div>
+            {/* Category Filter (動態分類) */}
+            <Suspense fallback={<div className="h-12" />}>
+                <ProductFilter
+                    categories={categories}
+                    activeCategory={categoryHandle}
+                />
+            </Suspense>
 
             {/* Products Count */}
             <p className="text-text-muted text-sm mb-6">
-                共 {filteredProducts.length} 件商品
+                共 {products.length} 件商品
             </p>
 
             {/* Products Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filteredProducts.map((product) => (
+                {products.map((product) => (
                     <ProductCard key={product.id} product={product} />
                 ))}
             </div>
 
             {/* Empty State */}
-            {filteredProducts.length === 0 && (
+            {products.length === 0 && (
                 <div className="text-center py-20">
                     <div className="w-16 h-16 bg-primary-200 rounded-full flex items-center justify-center mx-auto mb-4">
                         <svg className="w-8 h-8 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -86,20 +64,5 @@ function ProductsContent() {
                 </div>
             )}
         </div>
-    );
-}
-
-export default function ProductsPage() {
-    return (
-        <Suspense fallback={
-            <div className="container-custom py-8 md:py-12 text-center">
-                <div className="animate-pulse">
-                    <div className="h-10 bg-primary-200 rounded w-48 mx-auto mb-4"></div>
-                    <div className="h-4 bg-primary-200 rounded w-96 mx-auto"></div>
-                </div>
-            </div>
-        }>
-            <ProductsContent />
-        </Suspense>
     );
 }

@@ -1,61 +1,65 @@
 import Link from 'next/link';
 import Carousel from '@/components/ui/Carousel';
 import ProductCard from '@/components/ui/ProductCard';
-import { mockCarouselItems, getFeaturedProducts } from '@/data/mockProducts';
+import { getCarouselItems, getFeaturedProducts } from '@/lib/products';
+import { getCategories } from '@/lib/categories';
 
-export default function HomePage() {
-    const featuredProducts = getFeaturedProducts();
+export const dynamic = 'force-dynamic';
+export const revalidate = 60; // 每 60 秒重新驗證
+
+// 分類預設圖片
+const categoryImages: Record<string, string> = {
+    tops: 'https://images.unsplash.com/photo-1617331140180-e8262094733a?w=800&h=600&fit=crop',
+    bottoms: 'https://images.unsplash.com/photo-1609505848912-b7c3b8b4beda?w=800&h=600&fit=crop',
+    default: 'https://images.unsplash.com/photo-1616530940355-351fabd9524b?w=800&h=600&fit=crop',
+};
+
+// 分類預設描述
+const categoryDescriptions: Record<string, string> = {
+    tops: '胸罩、運動內衣',
+    bottoms: '內褲、高腰褲',
+    default: '精選商品',
+};
+
+export default async function HomePage() {
+    const [carouselItems, featuredProducts, categories] = await Promise.all([
+        getCarouselItems(),
+        getFeaturedProducts(),
+        getCategories(),
+    ]);
 
     return (
         <div className="animate-fade-in">
             {/* Hero Carousel Section */}
             <section className="container-custom py-6 md:py-10">
-                <Carousel items={mockCarouselItems} autoPlayInterval={5000} />
+                <Carousel items={carouselItems} autoPlayInterval={5000} />
             </section>
 
             {/* Category Section */}
             <section className="container-custom py-10 md:py-16">
                 <h2 className="section-title text-center">選擇分類</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-                    {/* Tops Category */}
-                    <Link
-                        href="/products?category=tops"
-                        className="group relative overflow-hidden rounded-softer aspect-[4/3] shadow-soft hover:shadow-hover transition-all"
-                    >
-                        <img
-                            src="https://images.unsplash.com/photo-1617331140180-e8262094733a?w=800&h=600&fit=crop"
-                            alt="上著"
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-                        <div className="absolute bottom-6 left-6">
-                            <h3 className="text-white text-2xl font-semibold mb-1">上著</h3>
-                            <p className="text-white/80 text-sm">胸罩、運動內衣</p>
-                        </div>
-                        <div className="absolute top-4 right-4 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm">
-                            瀏覽更多 →
-                        </div>
-                    </Link>
-
-                    {/* Bottoms Category */}
-                    <Link
-                        href="/products?category=bottoms"
-                        className="group relative overflow-hidden rounded-softer aspect-[4/3] shadow-soft hover:shadow-hover transition-all"
-                    >
-                        <img
-                            src="https://images.unsplash.com/photo-1609505848912-b7c3b8b4beda?w=800&h=600&fit=crop"
-                            alt="下著"
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-                        <div className="absolute bottom-6 left-6">
-                            <h3 className="text-white text-2xl font-semibold mb-1">下著</h3>
-                            <p className="text-white/80 text-sm">內褲、高腰褲</p>
-                        </div>
-                        <div className="absolute top-4 right-4 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm">
-                            瀏覽更多 →
-                        </div>
-                    </Link>
+                <div className={`grid grid-cols-1 ${categories.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-6 max-w-5xl mx-auto`}>
+                    {categories.map((category) => (
+                        <Link
+                            key={category.id}
+                            href={`/products?category=${category.handle}`}
+                            className="group relative overflow-hidden rounded-softer aspect-[4/3] shadow-soft hover:shadow-hover transition-all"
+                        >
+                            <img
+                                src={categoryImages[category.handle] || categoryImages.default}
+                                alt={category.name}
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+                            <div className="absolute bottom-6 left-6">
+                                <h3 className="text-white text-2xl font-semibold mb-1">{category.name}</h3>
+                                <p className="text-white/80 text-sm">{categoryDescriptions[category.handle] || categoryDescriptions.default}</p>
+                            </div>
+                            <div className="absolute top-4 right-4 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm">
+                                瀏覽更多 →
+                            </div>
+                        </Link>
+                    ))}
                 </div>
             </section>
 
@@ -92,10 +96,10 @@ export default function HomePage() {
             <section className="container-custom py-12 md:py-20">
                 <div className="bg-primary-200 rounded-softer p-8 md:p-12 text-center max-w-3xl mx-auto">
                     <h2 className="text-2xl md:text-3xl font-semibold text-text-primary mb-4">
-                        為什麼選擇 Linger？
+                        為什麼選擇 Mark的尋寶屋？
                     </h2>
                     <p className="text-text-secondary leading-relaxed mb-8">
-                        我們相信每件內衣都承載著獨特的故事。Linger 嚴選品質良好的二手內衣，
+                        我們相信每件內衣都承載著獨特的故事。Mark的尋寶屋嚴選品質良好的二手內衣，
                         讓時尚與環保並行，為您的衣櫃增添溫柔選擇。
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

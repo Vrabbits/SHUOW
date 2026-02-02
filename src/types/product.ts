@@ -20,6 +20,8 @@ export type ProductCondition = 'new' | 'like-new' | 'good' | 'fair';
 export interface Product {
     /** 商品唯一識別碼 */
     id: string;
+    /** 商品變體 ID（用於購物車） */
+    variantId?: string;
     /** 商品名稱 */
     name: string;
     /** 品牌名稱 */

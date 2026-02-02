@@ -159,7 +159,7 @@ export const mockCarouselItems: CarouselItem[] = [
 /**
  * 依分類取得商品
  */
-export const getProductsByCategory = (category?: 'tops' | 'bottoms' | 'all'): Product[] => {
+export const getProductsByCategory = (category?: string): Product[] => {
     if (!category || category === 'all') {
         return mockProducts;
     }

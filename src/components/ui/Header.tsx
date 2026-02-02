@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import UserMenu from '@/components/auth/UserMenu';
+import CartButton from '@/components/cart/CartButton';
 
 export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -13,15 +15,15 @@ export default function Header() {
                     {/* Logo */}
                     <Link href="/" className="flex items-center gap-2 group">
                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-300 to-rose-gold flex items-center justify-center">
-                            <span className="text-white font-semibold text-lg">L</span>
+                            <span className="text-white font-semibold text-lg">M</span>
                         </div>
                         <span className="text-xl font-semibold text-text-primary group-hover:text-rose-gold transition-colors">
-                            Linger
+                            Mark的尋寶屋
                         </span>
                     </Link>
 
                     {/* Desktop Navigation */}
-                    <nav className="hidden md:flex items-center gap-8">
+                    <nav className="hidden md:flex items-center gap-6">
                         <Link
                             href="/"
                             className="text-text-secondary hover:text-rose-gold transition-colors font-medium"
@@ -46,6 +48,10 @@ export default function Header() {
                         >
                             瀏覽全部
                         </Link>
+                        <div className="border-l border-primary-300 pl-4 flex items-center gap-2">
+                            <CartButton />
+                            <UserMenu />
+                        </div>
                     </nav>
 
                     {/* Mobile Menu Button */}

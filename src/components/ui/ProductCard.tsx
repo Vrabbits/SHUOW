@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Product, ProductCondition } from '@/types/product';
+import { formatPrice } from '@/lib/cart';
 
 interface ProductCardProps {
     product: Product;
@@ -60,11 +61,11 @@ export default function ProductCard({ product }: ProductCardProps) {
                 {/* Price */}
                 <div className="flex items-center gap-2">
                     <span className="text-lg font-semibold text-rose-gold">
-                        NT$ {product.price.toLocaleString()}
+                        {formatPrice(product.price)}
                     </span>
                     {product.originalPrice && (
                         <span className="text-sm text-text-muted line-through">
-                            ${product.originalPrice.toLocaleString()}
+                            {formatPrice(product.originalPrice)}
                         </span>
                     )}
                 </div>

@@ -1,9 +1,9 @@
-'use client';
-
-import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { getProductById } from '@/data/mockProducts';
+import { notFound } from 'next/navigation';
+import { getProductDetail } from '@/lib/products';
 import { ProductCondition } from '@/types/product';
+import { formatPrice } from '@/lib/cart';
+import AddToCartButton from '@/components/cart/AddToCartButton';
 
 const conditionLabels: Record<ProductCondition, { text: string; color: string; description: string }> = {
     'new': { text: '全新', color: 'bg-green-100 text-green-700', description: '吊牌未拆，從未穿著' },
@@ -12,26 +12,16 @@ const conditionLabels: Record<ProductCondition, { text: string; color: string; d
     'fair': { text: '尚可', color: 'bg-gray-100 text-gray-600', description: '有明顯使用痕跡' },
 };
 
-export default function ProductDetailPage() {
-    const params = useParams();
-    const productId = params.id as string;
-    const product = getProductById(productId);
+interface PageProps {
+    params: Promise<{ id: string }>;
+}
+
+export default async function ProductDetailPage({ params }: PageProps) {
+    const { id } = await params;
+    const product = await getProductDetail(id);
 
     if (!product) {
-        return (
-            <div className="container-custom py-20 text-center">
-                <div className="w-20 h-20 bg-primary-200 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <svg className="w-10 h-10 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <h1 className="text-2xl font-semibold text-text-primary mb-3">找不到此商品</h1>
-                <p className="text-text-secondary mb-6">該商品可能已下架或連結有誤</p>
-                <Link href="/products" className="btn-primary inline-block">
-                    返回商品列表
-                </Link>
-            </div>
-        );
+        notFound();
     }
 
     const condition = conditionLabels[product.condition];
@@ -60,17 +50,19 @@ export default function ProductDetailPage() {
                             className="w-full h-full object-cover"
                         />
                     </div>
-                    {/* Thumbnail gallery placeholder */}
-                    <div className="flex gap-3">
-                        {product.images.map((image, index) => (
-                            <button
-                                key={index}
-                                className="w-20 h-20 rounded-soft overflow-hidden border-2 border-rose-gold bg-primary-100"
-                            >
-                                <img src={image} alt={`${product.name} ${index + 1}`} className="w-full h-full object-cover" />
-                            </button>
-                        ))}
-                    </div>
+                    {/* Thumbnail gallery */}
+                    {product.images.length > 1 && (
+                        <div className="flex gap-3">
+                            {product.images.map((image, index) => (
+                                <button
+                                    key={index}
+                                    className="w-20 h-20 rounded-soft overflow-hidden border-2 border-rose-gold bg-primary-100"
+                                >
+                                    <img src={image} alt={`${product.name} ${index + 1}`} className="w-full h-full object-cover" />
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {/* Product Info */}
@@ -86,12 +78,12 @@ export default function ProductDetailPage() {
                     {/* Price */}
                     <div className="flex items-center gap-4">
                         <span className="text-3xl font-bold text-rose-gold">
-                            NT$ {product.price.toLocaleString()}
+                            {formatPrice(product.price)}
                         </span>
                         {product.originalPrice && (
                             <>
                                 <span className="text-xl text-text-muted line-through">
-                                    ${product.originalPrice.toLocaleString()}
+                                    {formatPrice(product.originalPrice)}
                                 </span>
                                 <span className="px-3 py-1 bg-rose-gold text-white text-sm font-medium rounded-full">
                                     省 {discount}%
@@ -130,12 +122,10 @@ export default function ProductDetailPage() {
 
                     {/* CTA Buttons */}
                     <div className="flex gap-4 pt-4">
-                        <button className="btn-primary flex-1 flex items-center justify-center gap-2">
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                            </svg>
-                            加入購物車
-                        </button>
+                        <AddToCartButton
+                            variantId={product.variantId || ''}
+                            productName={product.name}
+                        />
                         <button className="btn-secondary px-6">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
